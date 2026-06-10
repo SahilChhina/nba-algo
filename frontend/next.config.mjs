@@ -1,12 +1,6 @@
 /** @type {import('next').NextConfig} */
-// Set API_BASE on Vercel to your Railway backend URL (e.g. https://courtedge-api.railway.app).
-// Locally it defaults to the uvicorn dev server.
-const API_BASE = process.env.API_BASE || "http://127.0.0.1:8000";
-
-const nextConfig = {
-  async rewrites() {
-    return [{ source: "/api/:path*", destination: `${API_BASE}/api/:path*` }];
-  },
-};
+// /api/edges is handled by the Next.js Route Handler (app/api/edges/route.ts).
+// That handler proxies to RAILWAY_URL when set, otherwise serves public/edges_latest.json.
+const nextConfig = {};
 
 export default nextConfig;
