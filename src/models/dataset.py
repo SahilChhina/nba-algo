@@ -48,11 +48,12 @@ def _feature_columns() -> list[str]:
     return cols
 
 
-def load_dataset(holdout_frac: float = 0.2, min_minutes: float = 1.0) -> Dataset:
-    """Assemble the modeling frame, drop DNPs, and split by date.
+def prepare_frame(min_minutes: float = 1.0) -> tuple[pd.DataFrame, list[str]]:
+    """Load the feature table, attach minutes, drop DNPs, coerce features to float.
 
-    `min_minutes` filters out did-not-play rows (minutes==0) so the minutes and
-    per-minute-rate models train only on games the player actually played.
+    Returns the full chronologically-sorted frame and the feature-column list.
+    Used by both the holdout loader and the rolling backtest so they share one
+    leakage-safe preparation path.
     """
     df = pd.read_parquet(FEATURES_DIR / "feature_table.parquet")
 
@@ -72,7 +73,16 @@ def load_dataset(holdout_frac: float = 0.2, min_minutes: float = 1.0) -> Dataset
     # Coerce nullable-int / object feature cols to float so XGBoost sees clean NaN.
     for c in feature_cols:
         df[c] = pd.to_numeric(df[c], errors="coerce").astype("float32")
+    return df, feature_cols
 
+
+def load_dataset(holdout_frac: float = 0.2, min_minutes: float = 1.0) -> Dataset:
+    """Assemble the modeling frame, drop DNPs, and split by date.
+
+    `min_minutes` filters out did-not-play rows (minutes==0) so the minutes and
+    per-minute-rate models train only on games the player actually played.
+    """
+    df, feature_cols = prepare_frame(min_minutes=min_minutes)
     cutoff = df["game_date"].quantile(1.0 - holdout_frac)
     train = df[df["game_date"] < cutoff].reset_index(drop=True)
     valid = df[df["game_date"] >= cutoff].reset_index(drop=True)
