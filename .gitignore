@@ -16,6 +16,7 @@ data/raw/*
 data/processed/*
 data/features/*
 data/predictions/*
+!data/predictions/edges_latest.json
 data/odds/*
 !data/**/.gitkeep
 models/*.pkl

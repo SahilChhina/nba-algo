@@ -1,0 +1,3 @@
+2026-06-10 14:34:41,828 | INFO    | features.build | loaded 56640 player-games, 5254 team-games
+2026-06-10 14:35:47,817 | INFO    | features.build | wrote feature table: 56640 rows x 137 cols (122 features) -> /Users/sahilchhina/Desktop/nba player betting odds algo/data/features/feature_table.parquet
+2026-06-10 14:35:47,817 | INFO    | features.build | wrote feature_columns.json (122 features)
